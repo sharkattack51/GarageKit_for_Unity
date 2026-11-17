@@ -174,7 +174,7 @@ namespace GarageKit
         /// <summary>
         /// ポップアップウィンドウを設定する
         /// </summary>
-        public static void SetPopupWindow()
+        public static void SetPopupWindow(bool topMost = false)
         {
             Process currentProc = Process.GetCurrentProcess();
             currentProc.PriorityClass = ProcessPriorityClass.RealTime;
@@ -183,7 +183,7 @@ namespace GarageKit
             uint old_style = GetWindowLong(hWnd, GWL_STYLE);
             uint new_style = (old_style & ~(WS_CAPTION | WS_BORDER | WS_DLGFRAME | WS_THICKFRAME));
             SetWindowLong(hWnd, GWL_STYLE, new_style);
-            SetWindowPos(hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_FRAMECHANGED);
+            SetWindowPos(hWnd, topMost ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_FRAMECHANGED);
         }
 
         /// <summary>
