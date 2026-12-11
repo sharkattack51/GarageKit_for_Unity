@@ -80,11 +80,19 @@ namespace GarageKit
         private static extern bool IsWindowVisible(IntPtr hWnd);
 
         [DllImport("user32.dll")]
-        private static extern int ShowWindow(IntPtr hWnd, int nCmdShow); 
+        private static extern int ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool IsIconic(IntPtr hWnd);
 
 
         private const int SM_CXFULLSCREEN = 0;
         private const int SM_CYFULLSCREEN = 1;
+        private const int SM_XVIRTUALSCREEN = 76;
+        private const int SM_YVIRTUALSCREEN = 77;
+        private const int SM_CXVIRTUALSCREEN = 78;
+        private const int SM_CYVIRTUALSCREEN = 79;
 
         private const int GW_HWNDFIRST = 0;
         private const int GW_HWNDLAST = 1;
@@ -115,6 +123,7 @@ namespace GarageKit
 
         private const int SW_MAXIMIZE = 3;
         private const int SW_MINIMIZE = 6;
+        private const int SW_RESTORE = 9;
 
         [StructLayout(LayoutKind.Sequential)]
         public struct RECT
@@ -146,15 +155,28 @@ namespace GarageKit
         }
 
         /// <summary>
-        /// アプリケーションのウィンドウRectを取得する
+        /// アプリケーションのウィンドウRectを取得する（左上原点、Left/Top/幅/高さ）
         /// </summary>
-        public static Rect GetApplicationWindowRect()
+        public static RectInt GetApplicationWindowRect()
         {
             IntPtr hWnd = GetApplicationWindowHandle();
             RECT rect = new RECT();
             GetWindowRect(new HandleRef(null, hWnd), out rect);
 
-            return new Rect(rect.Left, rect.Bottom, rect.Right - rect.Left, rect.Top - rect.Bottom);
+            return new RectInt(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);
+        }
+
+        /// <summary>
+        /// 全モニターを1枚のデスクトップとみなしたときの外接矩形を取得する
+        /// プライマリモニターの左上が(0,0)で、左・上にあるモニターは負の座標になる
+        /// </summary>
+        public static RectInt GetDesktopBounds()
+        {
+            return new RectInt(
+                GetSystemMetrics(SM_XVIRTUALSCREEN),
+                GetSystemMetrics(SM_YVIRTUALSCREEN),
+                GetSystemMetrics(SM_CXVIRTUALSCREEN),
+                GetSystemMetrics(SM_CYVIRTUALSCREEN));
         }
 
         /// <summary>
@@ -193,6 +215,18 @@ namespace GarageKit
         {
             IntPtr hWnd = GetApplicationWindowHandle();
             MoveWindow(hWnd, x, y, w, h, false);
+        }
+
+        /// <summary>
+        /// アプリケーションのウィンドウが最小化されていれば元に戻す
+        /// </summary>
+        public static void RestoreWindowIfMinimized()
+        {
+            IntPtr hWnd = GetApplicationWindowHandle();
+            if(hWnd == IntPtr.Zero || !IsIconic(hWnd))
+                return;
+
+            ShowWindow(hWnd, SW_RESTORE);
         }
 
         /// <summary>

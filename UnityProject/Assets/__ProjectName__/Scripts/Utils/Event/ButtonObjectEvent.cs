@@ -123,10 +123,10 @@ namespace GarageKit
                 if(touchCount >= 1)
                 {
                     TouchScript.Pointers.Pointer tp = TouchScript.TouchManager.Instance.PressedPointers[0];
-                    Rect wrect = WindowsUtil.GetApplicationWindowRect(); // not work in Editor.
+                    RectInt wrect = WindowsUtil.GetApplicationWindowRect(); // not work in Editor.
                     touchPosition = new Vector2(
                         (int)(((tp.Position.x / Screen.width) * Screen.currentResolution.width) - wrect.x),
-                        Screen.height + (int)(((tp.Position.y / Screen.height) * Screen.currentResolution.height) - wrect.y));
+                        Screen.height + (int)(((tp.Position.y / Screen.height) * Screen.currentResolution.height) - wrect.yMax)); // 旧Rect版のy(=Win32のBottom)と同値を維持
 
                     if(tp.Position == tp.PreviousPosition)
                     {
