@@ -94,12 +94,11 @@ namespace Tenebrous.EditorEnhancements
 
         public override void OnEnable()
         {
-#if UNITY_6000_5_OR_NEWER
+#if UNITY_6000_7_OR_NEWER
             EditorApplication.hierarchyWindowItemByEntityIdOnGUI += Draw;
 #else
             EditorApplication.hierarchyWindowItemOnGUI += Draw;
 #endif
-
             EditorApplication.update += Update;
 #if UNITY_2019_3_OR_NEWER
             SceneView.duringSceneGui += Updated;
@@ -113,14 +112,14 @@ namespace Tenebrous.EditorEnhancements
 
         public override void OnDisable()
         {
-#if UNITY_6000_5_OR_NEWER
+#if UNITY_6000_7_OR_NEWER
             EditorApplication.hierarchyWindowItemByEntityIdOnGUI -= Draw;
 #else
             EditorApplication.hierarchyWindowItemOnGUI -= Draw;
 #endif
             EditorApplication.update -= Update;
 #if UNITY_2019_3_OR_NEWER
-            SceneView.duringSceneGui += Updated;
+            SceneView.duringSceneGui -= Updated;
 #else
             SceneView.onSceneGUIDelegate -= Updated;
 #endif
@@ -230,16 +229,14 @@ namespace Tenebrous.EditorEnhancements
                 Common.HierarchyWindow.Repaint();
         }
 
-#if UNITY_6000_5_OR_NEWER
-        private void Draw( EntityId entityId, Rect pDrawingRect )
+#if UNITY_6000_7_OR_NEWER
+        private void Draw(EntityId pInstanceID, Rect pDrawingRect)
 #else
         private void Draw( int pInstanceID, Rect pDrawingRect )
 #endif
         {
             // called per-line in the hierarchy window
-#if UNITY_6000_5_OR_NEWER
-            GameObject gameObject = EditorUtility.EntityIdToObject( entityId ) as GameObject;
-#elif UNITY_6000_3_OR_NEWER
+#if UNITY_6000_3_OR_NEWER
             GameObject gameObject = EditorUtility.EntityIdToObject( pInstanceID ) as GameObject;
 #else
             GameObject gameObject = EditorUtility.InstanceIDToObject( pInstanceID ) as GameObject;
